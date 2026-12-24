@@ -389,7 +389,7 @@
 
         <!-- Fault injection on the flight software -->
         <section class="flight-tests" aria-labelledby="flight-tests-title">
-            <h2 id="flight-tests-title">I crash-test our flight software before it flies</h2>
+            <h2 id="flight-tests-title">SIL crash tests for our flight software before it flies</h2>
             <p>
                 After EUROC 2026 I built a test bench that runs our C flight software against a RocketPy simulation of the rocket. The Kalman filter and flight states get noisy sensor data and decide when to fire, and those decisions open the simulated parachutes. Then I cut the power, kill sensors, drop CAN messages and add wind, to check that the basic logic holds in many conditions and failures.
             </p>
@@ -427,10 +427,10 @@
             </div>
 
             <p>
-                The last row is why this kind of testing matters. A dead sensor is easy to notice. A sensor that fails with believable values is not, and that is the next problem to solve.
+                The last row shows our biggest weakness, if the barometer fails with believeable values, it's up to our sensor driver to detect this and report false values so our code can know that the barometer died.
             </p>
             <p>
-                This is simulation, not flight proof. The takeover by the second board is my proposal and has not flown yet. The COTS computer is not simulated.
+                This is simulation, not flight proof. The takeover by the second board is my proposal and has not flown yet.
             </p>
             <p><a href="flight-tests/">See all 20 chosen flights with their graphs</a></p>
         </section>
