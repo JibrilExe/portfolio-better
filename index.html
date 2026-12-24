@@ -260,7 +260,90 @@
             border-bottom-color: var(--accent);
         }
 
+        .flight-tests {
+            margin-bottom: 72px;
+            padding-top: 30px;
+            border-top: 1px solid var(--line);
+        }
+
+        .flight-tests h2 {
+            max-width: 720px;
+            font-size: 2rem;
+            line-height: 1.15;
+        }
+
+        .flight-tests p {
+            max-width: 720px;
+            color: var(--muted);
+            font-size: 1.05rem;
+        }
+
+        .flight-tests a {
+            color: var(--accent);
+        }
+
+        .flight-tests strong {
+            color: var(--ink);
+        }
+
+        .numbers {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 24px;
+            margin: 32px 0;
+            padding: 0;
+            list-style: none;
+            color: var(--muted);
+            font-family: Arial, sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .numbers strong {
+            display: block;
+            color: var(--accent);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 2.6rem;
+            font-weight: 400;
+            line-height: 1.2;
+        }
+
+        .flight-tests figure {
+            margin: 32px 0;
+        }
+
+        .flight-tests img {
+            display: block;
+            width: 100%;
+            background: var(--panel);
+            border: 1px solid var(--line);
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+            margin-bottom: 28px;
+        }
+
+        .flight-tests table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: Arial, sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .flight-tests th,
+        .flight-tests td {
+            padding: 10px 16px 10px 0;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            vertical-align: top;
+        }
+
 		@media (max-width: 700px) {
+			.numbers {
+				grid-template-columns: 1fr;
+				gap: 14px;
+			}
+
 			main {
 				width: min(100% - 28px, 560px);
 				padding: 44px 0 60px;
@@ -304,6 +387,54 @@
             </ul>
         </header>
 
+        <!-- Fault injection on the flight software -->
+        <section class="flight-tests" aria-labelledby="flight-tests-title">
+            <h2 id="flight-tests-title">I crash-test our flight software before it flies</h2>
+            <p>
+                After EUROC 2026 I built a test bench that runs our C flight software against a RocketPy simulation of the rocket. The Kalman filter and flight states get noisy sensor data and decide when to fire, and those decisions open the simulated parachutes. Then I cut the power, kill sensors, drop CAN messages and add wind, to check that the basic logic holds in many conditions and failures.
+            </p>
+            <p>
+                <strong>Rule 1: never fire early.</strong> A parachute at high speed can destroy the rocket.<br>
+                <strong>Rule 2: no trusted sensor, no fire.</strong> The software stays silent and leaves the parachutes to the independent commercial (COTS) flight computer.
+            </p>
+
+            <ul class="numbers">
+                <li><strong>100</strong> simulated flights: 20 chosen cases and 80 with random wind, mass, thrust, noise and failures</li>
+                <li><strong>97</strong> of them never fired early. The other 3 showed me what to fix next</li>
+                <li><strong>1.4 s</strong> after apogee, a second board fires the drogue when the main board died in flight</li>
+            </ul>
+
+            <figure>
+                <a href="flight-tests/results/mcu_dies_coasting.svg"><img src="flight-tests/results/mcu_dies_coasting.svg" alt="Height and velocity of a simulated flight. The main board loses power at 15 seconds, the second board follows the flight and fires the drogue just after apogee and the main at 426 metres."></a>
+                <figcaption>The main board loses power at 15 s. The second board takes over with only a barometer and fires both parachutes.</figcaption>
+            </figure>
+
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr><th>What goes wrong</th><th>What the software does</th><th>Drogue</th><th>Main</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Nothing</td><td>✅ Main board fires</td><td>0.8 s after apogee</td><td>425 m</td></tr>
+                        <tr><td>Ten times more sensor noise</td><td>✅ Main board fires</td><td>0.9 s after apogee</td><td>424 m</td></tr>
+                        <tr><td>Half of all CAN messages lost</td><td>✅ Main board fires</td><td>0.8 s after apogee</td><td>425 m</td></tr>
+                        <tr><td>IMU dies in flight</td><td>✅ Continues on the barometer</td><td>1.3 s after apogee</td><td>425 m</td></tr>
+                        <tr><td>Main board loses power</td><td>✅ Second board takes over</td><td>1.4 s after apogee</td><td>426 m</td></tr>
+                        <tr><td>Both barometers die</td><td>🔒 Stays silent, leaves it to the COTS computer</td><td>Not fired</td><td>Not fired</td></tr>
+                        <tr><td>Barometer freezes on its last value</td><td>❌ Fires too early, not fixed yet</td><td>3.7 s before apogee</td><td>Not fired</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                The last row is why this kind of testing matters. A dead sensor is easy to notice. A sensor that fails with believable values is not, and that is the next problem to solve.
+            </p>
+            <p>
+                This is simulation, not flight proof. The takeover by the second board is my proposal and has not flown yet. The COTS computer is not simulated.
+            </p>
+            <p><a href="flight-tests/">See all 20 chosen flights with their graphs</a></p>
+        </section>
+
         <!-- Rocket Avionics & Flight Operations -->
         <section aria-labelledby="antares-title">
             <h2 id="antares-title">Antares First Launch - September 2026</h2>
@@ -343,7 +474,7 @@
                             When the parachute deployed early instead of at apogee, flight logs showed the variance on the estimated altitude being bigger than expected.
                         </p>
                         <p>
-                            Since we didn't have enough time to get another launch opportunity in time, we mounted the avionics bay onto a drone in an attempt to recreate flight dynamics. Over three test flights, I made sure that acceleration and barometer updates are in sync, explicitly normalized the quaternions, and tuned the Extended Kalman Filter to handle rapid barometer pressure spikes.
+                            Since we didn't have enough time to get another launch opportunity in time, we mounted the avionics bay onto a drone in an attempt to recreate flight dynamics. Over three test flights, I made sure that acceleration and barometer updates are in sync, explicitly normalized the quaternions, and tuned the Kalman filter to handle rapid barometer pressure spikes.
                         </p>
                         <p>
                             Here you can find a blog explaining the used code in more detail: <a href="https://jibrilexe.github.io/kalmanBlog/">Kalman filter blog</a>
@@ -430,7 +561,7 @@
             </div>
         </section>
 		<footer class="portfolio-footer">
-            <p>Last updated: 28/10/2026</p>
+            <p>Last updated: 24/12/2026</p>
         </footer>
     </main>
 </body>
