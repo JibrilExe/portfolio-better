@@ -338,6 +338,18 @@
             vertical-align: top;
         }
 
+        .project-content a {
+            color: var(--accent);
+        }
+
+        .project-content img {
+            display: block;
+            width: 100%;
+            max-width: 320px;
+            margin-bottom: 18px;
+            border: 1px solid var(--line);
+        }
+
 		@media (max-width: 700px) {
 			.numbers {
 				grid-template-columns: 1fr;
@@ -546,6 +558,26 @@
             </div>
         </section>
 		
+        <!-- Air quality node, EGU27 -->
+        <section class="personal-projects" aria-labelledby="pm-node-title">
+            <h2 id="pm-node-title">Low-Cost Air Quality Node - December 2026</h2>
+            <div class="project-content">
+                <img src="pm_node.jpg" alt="Blue 3D-printed air quality node with a pointed roof, showing the ESP32 and the sensor wiring inside">
+                <p>
+                    I built a small node that measures fine dust, temperature, humidity and sound, and compared it with an official station 4 km away.
+                </p>
+                <p>
+                    I used two particle sensors, both sold as PMS7003. A published correction brought the error of the first one down from 12.5 to 1.5 µg/m³. The same correction made the second one worse, from 2.7 to 7.6 µg/m³.
+                </p>
+                <p>
+                    The first sensor had also flown on my small rocket, which crashed. Afterwards its fan no longer turned, but I missed that, and it sent normal-looking clean air readings for 108 hours. Now I check the fan first, and I compare every sensor with a reference before I trust it.
+                </p>
+                <p>
+                    I wrote an abstract about this for the EGU General Assembly 2027. The design, code and data are open: <a href="https://github.com/JibrilExe/low-cost-pm-node">low-cost-pm-node on GitHub</a>
+                </p>
+            </div>
+        </section>
+
 		<!-- Professional Experience -->
         <section class="corporate" aria-labelledby="corporate-title">
             <div class="corporate-copy">
@@ -561,7 +593,7 @@
             </div>
         </section>
 		<footer class="portfolio-footer">
-            <p>Last updated: 24/12/2026</p>
+            <p>Last updated: 30/12/2026</p>
         </footer>
     </main>
 </body>
